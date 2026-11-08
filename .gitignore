@@ -11,4 +11,5 @@ build/
 *.pem
 *.p12
 *.mobileprovision
+job-finder/output/
 __pycache__/
