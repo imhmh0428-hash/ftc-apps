@@ -1,5 +1,7 @@
-name: Deploy LP to GitHub Pages
+name: Publish LP to gh-pages
 
+# main の lp/ が変わったら、その中身を gh-pages ブランチへコピーする。
+# GitHub Pages は gh-pages ブランチから公開される（Settings → Pages の Source が gh-pages）。
 on:
   push:
     branches: [main]
@@ -7,25 +9,34 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  publish:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: lp
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Push lp/ to gh-pages
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/lp"
+          out="$RUNNER_TEMP/site"
+          git clone --quiet --branch gh-pages --depth 1 \
+            "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$out"
+          find "$out" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R "$src"/. "$out"/
+          touch "$out/.nojekyll"
+          cd "$out"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "変更なし"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "公開: LP（${GITHUB_SHA::7}）"
+          git push origin gh-pages
