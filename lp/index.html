@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>平日の90分 | FocusTimer・HabitTracker・FinanceTracker</title>
+<meta name="description" content="本業のあとの90分を、副業の時間にする。集中タイマー・習慣トラッカー・本業と副業を分ける家計簿。ログイン不要、データは端末の中だけのiPhoneアプリ3本。">
+<!-- SNSでシェアされたときの表示（公開URLが決まったら og:url と og:image を絶対URLに） -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="本業のあとの90分を、副業の時間にする。">
+<meta property="og:description" content="時間・習慣・お金。副業を続けるためのiPhoneアプリ3本。">
+<meta property="og:image" content="img/focustimer.webp">
+<meta name="twitter:card" content="summary_large_image">
+<!-- App Store 公開後、Safariでアプリのバナーを出す: content="app-id=XXXXXXXXXX" -->
+<!-- <meta name="apple-itunes-app" content="app-id=XXXXXXXXXX"> -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF1EC;
+  --paper-2:#E3E8E2;
+  --ink:#18201C;
+  --muted:#5A6760;
+  --line:#C9D1CA;
+  --green:#0E8A68;
+  --green-ink:#0B6E53;
+  --yellow:#E8B53A;
+  --night:#121715;
+  --night-2:#1C2421;
+  --on-night:#E9EEEA;
+  --on-night-muted:#93A099;
+  --sans:"Zen Kaku Gothic New",system-ui,-apple-system,"Hiragino Sans",sans-serif;
+  --num:"Outfit","Zen Kaku Gothic New",system-ui,sans-serif;
+  --gutter:clamp(16px,5vw,56px);
+  --max:1120px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.85;letter-spacing:.02em;font-feature-settings:"palt" 1}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:4px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
+h1,h2,h3{word-break:auto-phrase;text-wrap:balance;font-weight:900;line-height:1.35;letter-spacing:.01em;margin:0}
+p{margin:0}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;padding-top:20px;padding-bottom:20px}
+.mark{font-family:var(--num);font-weight:800;font-size:18px;letter-spacing:.04em;text-decoration:none}
+.mark span{color:var(--green)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:16px;text-decoration:none;border-radius:999px;padding:14px 26px;transition:background .15s,transform .15s}
+.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-primary:hover{background:var(--green-ink)}
+.btn-primary:active{transform:scale(.98)}
+.btn-small{padding:9px 18px;font-size:14px}
+.btn[aria-disabled="true"]{background:var(--paper-2);color:var(--muted);cursor:default}
+.btn svg{width:18px;height:18px;flex:none}
+
+/* hero */
+.hero{padding-top:clamp(40px,9vw,104px);padding-bottom:clamp(40px,6vw,72px)}
+.hero h1{font-size:clamp(34px,6.4vw,76px);max-width:14em}
+.hero .lead{margin-top:24px;font-size:clamp(16px,1.8vw,19px);color:var(--muted);max-width:34em}
+.hero .actions{margin-top:32px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.hero .note{font-size:14px;color:var(--muted)}
+
+/* weekday timeline — the one memorable element */
+.day{margin:clamp(48px,7vw,88px) 0 0}
+.day-caption{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-size:14px;color:var(--muted);margin-bottom:12px}
+.day-caption strong{color:var(--ink);font-weight:700}
+.bar{position:relative;height:clamp(64px,9vw,96px);background:var(--paper-2);border-radius:14px;overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden}
+.seg-sleep{left:0;width:29.17%;background:#D7DDD7;color:var(--muted)}
+.seg-sleep2{left:97.92%;width:2.08%;background:#D7DDD7}
+.seg-commute{left:33.33%;width:4.17%;background:#DCE2DC}
+.seg-work{left:37.5%;width:37.5%;background:#C3CCC5;color:var(--ink)}
+.seg-commute2{left:75%;width:4.17%;background:#DCE2DC}
+.seg-focus{left:87.5%;width:6.25%;background:var(--green);color:#fff;font-weight:700;justify-content:center;padding:0;transform-origin:left center}
+.ticks{position:relative;height:28px;margin-top:8px;font-family:var(--num);font-size:12px;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.ticks span:first-child{transform:none}
+.ticks span:last-child{transform:translateX(-100%)}
+.bar-wrap{position:relative;margin-top:36px}
+.focus-label{position:absolute;left:90.6%;bottom:100%;transform:translateX(-50%);padding-bottom:6px}
+.focus-label b{display:block;font-family:var(--num);font-weight:800;font-size:clamp(14px,1.6vw,17px);color:var(--green-ink);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){
+  .seg-focus{animation:grow 1.1s cubic-bezier(.2,.7,.2,1) .4s both}
+  .focus-label b{animation:fade .5s ease 1.3s both}
+}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (max-width:640px){
+  .seg-work{font-size:12px}
+  .seg-sleep span{display:none}
+  .top .btn{display:none}
+}
+
+/* problem */
+.problem{padding-top:clamp(56px,9vw,112px);padding-bottom:clamp(56px,9vw,112px);border-top:1px solid var(--line)}
+.problem h2{font-size:clamp(26px,3.8vw,42px);max-width:18em}
+.reasons{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,48px)}
+.reasons h3{font-size:19px;font-weight:700}
+.reasons p{margin-top:10px;color:var(--muted);font-size:15px}
+.reasons .fix{margin-top:14px;font-size:15px;color:var(--ink);font-weight:500}
+.reasons .fix a{color:var(--green-ink);font-weight:700;text-underline-offset:3px}
+@media (max-width:760px){.reasons{grid-template-columns:1fr}}
+
+/* evening — dark, mirrors the apps */
+.evening{background:var(--night);color:var(--on-night);padding-top:clamp(64px,10vw,128px);padding-bottom:clamp(64px,10vw,128px)}
+.evening>.wrap>h2{font-size:clamp(26px,3.8vw,42px);max-width:16em}
+.evening>.wrap>.lead{margin-top:16px;color:var(--on-night-muted);max-width:34em}
+.step{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,300px);gap:clamp(20px,4vw,56px);align-items:start;padding-top:clamp(48px,7vw,80px);margin-top:clamp(48px,7vw,80px);border-top:1px solid #2A3430}
+.step:first-of-type{border-top:0;margin-top:clamp(32px,5vw,56px);padding-top:0}
+.time{font-family:var(--num);font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1;color:var(--green);font-variant-numeric:tabular-nums}
+.step:nth-of-type(3) .time{color:var(--yellow)}
+.app-name{font-family:var(--num);font-weight:600;font-size:15px;color:var(--on-night-muted);letter-spacing:.04em}
+.step h3{margin-top:6px;font-size:clamp(24px,3vw,34px)}
+.step .body{margin-top:16px;color:var(--on-night-muted);max-width:30em}
+.step ul{margin:20px 0 0;padding:0;list-style:none;max-width:30em}
+.step li{position:relative;padding-left:22px;margin-top:6px}
+.step li::before{content:"";position:absolute;left:2px;top:.8em;width:8px;height:8px;border-radius:50%;background:var(--green)}
+.step:nth-of-type(3) li::before{background:var(--yellow)}
+.step .get{margin-top:24px;display:inline-block;color:var(--on-night);font-weight:700;text-underline-offset:4px}
+.phone{background:#000;border-radius:44px;padding:9px;box-shadow:0 0 0 1px #2E3834,0 30px 60px -20px rgba(0,0,0,.7)}
+.phone img{border-radius:36px;width:100%;height:auto;aspect-ratio:600/1305}
+@media (max-width:860px){
+  .step{grid-template-columns:1fr;gap:16px}
+  .phone{max-width:280px;margin-top:16px}
+}
+
+/* privacy */
+.privacy{padding-top:clamp(64px,10vw,120px);padding-bottom:clamp(64px,10vw,120px)}
+.privacy-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:start}
+.privacy h2{font-size:clamp(26px,3.8vw,42px)}
+.privacy .lead{margin-top:16px;color:var(--muted);max-width:30em}
+.facts{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.facts li{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);font-size:15px}
+.facts li span:last-child{font-weight:700;text-align:right}
+@media (max-width:760px){.privacy-grid{grid-template-columns:1fr}}
+
+/* faq */
+.faq{padding-bottom:clamp(64px,10vw,120px)}
+.faq h2{font-size:clamp(24px,3vw,32px);margin-bottom:24px}
+.faq details{border-top:1px solid var(--line);max-width:760px}
+.faq details:last-of-type{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:18px 40px 18px 0;font-weight:700;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:8px;top:50%;width:10px;height:10px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+.faq details p{padding:0 0 20px;color:var(--muted);max-width:40em}
+
+/* closing */
+.closing{background:var(--green);color:#fff;padding-top:clamp(64px,10vw,120px);padding-bottom:clamp(64px,10vw,120px)}
+.closing h2{font-size:clamp(28px,4.6vw,52px);max-width:14em}
+.closing p{margin-top:16px;max-width:32em;opacity:.9}
+.closing .apps{margin-top:36px;display:flex;flex-wrap:wrap;gap:12px}
+.closing .btn{background:#fff;color:var(--ink)}
+.closing .btn:hover{background:var(--paper)}
+.closing .btn[aria-disabled="true"]{background:rgba(255,255,255,.18);color:#fff}
+.maker{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,255,.3);font-size:15px;max-width:40em}
+
+footer{padding:28px 0;font-size:13px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="mark" href="#">FTC<span>.</span></a>
+  <a class="btn btn-primary btn-small" data-app="focustimer" data-placement="header" href="#">FocusTimerを入手</a>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <h1>本業のあとの90分を、副業の時間にする。</h1>
+    <p class="lead">時間を守るタイマー、続けたことが見える習慣チェック、本業と副業を分ける家計簿。副業を続けるためのiPhoneアプリを3本つくりました。</p>
+    <div class="actions">
+      <a class="btn btn-primary" data-app="focustimer" data-placement="hero" href="#">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.3.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.8-4.1zM13.9 5.1c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>
+        App StoreでFocusTimerを入手
+      </a>
+      <span class="note">iPhone（iOS 17以降）／ログイン不要</span>
+    </div>
+
+    <figure class="day" aria-label="平日24時間のうち、本業が9時から18時、副業の時間が21時から22時30分であることを示す図">
+      <figcaption class="day-caption"><span>会社員の平日</span><strong>21:00〜22:30 が副業の時間</strong></figcaption>
+      <div class="bar-wrap">
+      <div class="focus-label" aria-hidden="true"><b>90分</b></div>
+      <div class="bar" aria-hidden="true">
+        <div class="seg seg-sleep"><span>睡眠</span></div>
+        <div class="seg seg-commute"></div>
+        <div class="seg seg-work">本業</div>
+        <div class="seg seg-commute2"></div>
+        <div class="seg seg-focus"></div>
+        <div class="seg seg-sleep2"></div>
+      </div>
+      </div>
+      <div class="ticks" aria-hidden="true">
+        <span style="left:0">0</span><span style="left:25%">6</span><span style="left:50%">12</span><span style="left:75%">18</span><span style="left:100%">24</span>
+      </div>
+    </figure>
+  </section>
+
+  <section class="problem">
+    <div class="wrap">
+      <h2>副業が続かないのは、やる気のせいではありません。</h2>
+      <div class="reasons">
+        <div>
+          <h3>時間が溶ける</h3>
+          <p>帰宅して少し休むつもりが、気づけば寝る時間。始める時刻も終わる時刻も決まっていないと、夜は短くなります。</p>
+          <p class="fix"><a href="#focustimer">FocusTimer</a>で90分だけ区切る</p>
+        </div>
+        <div>
+          <h3>続いているか分からない</h3>
+          <p>成果が出るまでには時間がかかります。手応えがない期間に、積み上げたものが見えないとやめたくなります。</p>
+          <p class="fix"><a href="#habittracker">HabitTracker</a>で毎日の印を残す</p>
+        </div>
+        <div>
+          <h3>儲かっているか分からない</h3>
+          <p>給料と副業の売上・経費が同じ財布に入ると、副業が黒字か赤字かが見えません。</p>
+          <p class="fix"><a href="#financetracker">FinanceTracker</a>で本業と分けて記録</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="evening" aria-labelledby="evening-title">
+    <div class="wrap">
+      <h2 id="evening-title">今夜からの使い方</h2>
+      <p class="lead">3本は別々のアプリです。必要なものから1本だけ入れても使えます。</p>
+
+      <article class="step" id="focustimer">
+        <div class="time">21:00</div>
+        <div>
+          <p class="app-name">FocusTimer</p>
+          <h3>平日90分だけ、守る。</h3>
+          <p class="body">スタートを押すと90分のカウントダウンが始まります。円が一周したら今日はおしまい。90分を達成した日は記録され、連続日数が増えていきます。</p>
+          <ul>
+            <li>90分のカウントダウンと円形の進み具合</li>
+            <li>スタート／一時停止／リセット</li>
+            <li>達成した日の記録と連続日数</li>
+          </ul>
+          <a class="get" data-app="focustimer" data-placement="step" href="#">FocusTimerを入手</a>
+        </div>
+        <div class="phone"><img src="img/focustimer.webp" width="600" height="1305" loading="lazy" alt="FocusTimerの画面。残り89分57秒で集中中と表示され、下に一時停止ボタンと連続日数がある"></div>
+      </article>
+
+      <article class="step" id="habittracker">
+        <div class="time">22:30</div>
+        <div>
+          <p class="app-name">HabitTracker</p>
+          <h3>つづく、を可視化する。</h3>
+          <p class="body">「朝の情報発信」「AIツールを1つ試す」など、続けたいことを登録してタップでチェック。直近7日間がドットで並ぶので、空いた日がひと目で分かります。</p>
+          <ul>
+            <li>習慣の追加・削除</li>
+            <li>タップで今日の達成をチェック</li>
+            <li>直近7日間のドット表示と連続日数</li>
+          </ul>
+          <a class="get" data-app="habittracker" data-placement="step" href="#">HabitTrackerを入手</a>
+        </div>
+        <div class="phone"><img src="img/habittracker.webp" width="600" height="1305" loading="lazy" alt="HabitTrackerの画面。3つの習慣が並び、1つにチェックが付いて連続1日と表示されている"></div>
+      </article>
+
+      <article class="step" id="financetracker">
+        <div class="time">22:35</div>
+        <div>
+          <p class="app-name">FinanceTracker</p>
+          <h3>本業と副業、分けて見える。</h3>
+          <p class="body">収入か支出か、本業か副業かを選んで金額を入れるだけ。今月の合計が本業・副業それぞれに出るので、副業がいまプラスかマイナスかがすぐ分かります。</p>
+          <ul>
+            <li>収入／支出、本業／副業を選んで記録</li>
+            <li>今月の合計を本業・副業ごとに自動計算</li>
+            <li>スワイプで記録を削除</li>
+          </ul>
+          <a class="get" data-app="financetracker" data-placement="step" href="#">FinanceTrackerを入手</a>
+        </div>
+        <div class="phone"><img src="img/financetracker.webp" width="600" height="1305" loading="lazy" alt="FinanceTrackerの画面。本業28万円、副業マイナス520円の合計と、今月の記録が並んでいる"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap privacy">
+    <div class="privacy-grid">
+      <div>
+        <h2>ログインなし。通信なし。</h2>
+        <p class="lead">給料や副業の収支は人に見せたくない情報です。どのアプリもアカウント登録はなく、記録はあなたのiPhoneの中にだけ保存されます。</p>
+      </div>
+      <ul class="facts">
+        <li><span>アカウント登録</span><span>不要</span></li>
+        <li><span>データの保存先</span><span>iPhone本体のみ</span></li>
+        <li><span>外部への通信</span><span>なし</span></li>
+        <li><span>対応</span><span>iPhone（iOS 17以降）</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">よくある質問</h2>
+    <details>
+      <summary>3本ともインストールしないと使えませんか？</summary>
+      <p>いいえ。それぞれ独立したアプリです。まずはFocusTimerだけ、のように必要なものから使えます。</p>
+    </details>
+    <details>
+      <summary>機種変更したら記録はどうなりますか？</summary>
+      <p>記録はiPhone本体に保存されています。iPhoneのバックアップから新しい機種へ移行すると、記録も一緒に引き継がれます。</p>
+    </details>
+    <details>
+      <summary>Androidでも使えますか？</summary>
+      <p>現在はiPhone（iOS 17以降）のみです。</p>
+    </details>
+    <details>
+      <summary>90分以外の時間に変えられますか？</summary>
+      <p>FocusTimerは「平日に90分だけ」と決めて続けるためのアプリなので、時間は90分で固定しています。</p>
+    </details>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <h2>今夜の21時に、最初の90分を。</h2>
+      <p>まずは1本、今いちばん困っていることに合うアプリから入れてみてください。</p>
+      <div class="apps">
+        <a class="btn" data-app="focustimer" data-placement="closing" href="#">FocusTimer</a>
+        <a class="btn" data-app="habittracker" data-placement="closing" href="#">HabitTracker</a>
+        <a class="btn" data-app="financetracker" data-placement="closing" href="#">FinanceTracker</a>
+      </div>
+      <p class="maker">3本とも、会社員として働きながら副業に取り組む開発者が、自分のために一人でデザインからコードまで制作しました。</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© FTC Apps</span>
+    <span>iPhone、App Store は Apple Inc. の商標です。</span>
+  </div>
+</footer>
+
+<script>
+/*
+  販売導線の設定はここだけ編集すればOK。
+  - url: App Store 公開後のURL（例: https://apps.apple.com/jp/app/id0000000000）
+    空のままだとボタンは「近日公開」表示になります。
+  - campaign: App Store Connect の「キャンペーンリンク」用。どの流入元（X、note、Instagram など）から
+    ダウンロードされたかを App Store Connect の分析で見られるようになります。
+*/
+const APPS = {
+  focustimer:     { name: "FocusTimer",     url: "" },
+  habittracker:   { name: "HabitTracker",   url: "" },
+  financetracker: { name: "FinanceTracker", url: "" },
+};
+const PROVIDER_TOKEN = ""; // App Store Connect のプロバイダID（任意）
+
+(function () {
+  // LPのURLに ?src=x や ?src=note を付けて配ると、そのままApp Storeのキャンペーン名として引き継ぐ
+  let src = "lp";
+  try { src = new URLSearchParams(location.search).get("src") || "lp"; } catch (e) {}
+
+  document.querySelectorAll("[data-app]").forEach((a) => {
+    const app = APPS[a.dataset.app];
+    if (!app) return;
+    if (!app.url) {
+      a.removeAttribute("href");
+      a.setAttribute("aria-disabled", "true");
+      a.setAttribute("role", "link");
+      a.textContent = app.name + "（App Storeで近日公開）";
+      return;
+    }
+    const u = new URL(app.url);
+    u.searchParams.set("ct", (src + "_" + a.dataset.placement).slice(0, 40));
+    if (PROVIDER_TOKEN) { u.searchParams.set("pt", PROVIDER_TOKEN); u.searchParams.set("mt", "8"); }
+    a.href = u.toString();
+  });
+})();
+</script>
+</body>
+</html>
