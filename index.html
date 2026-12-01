@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>平日の90分 | FocusTimer・HabitTracker・FinanceTracker</title>
-<meta name="description" content="本業のあとの90分を、副業の時間にする。集中タイマー・習慣トラッカー・本業と副業を分ける家計簿。ログイン不要、データは端末の中だけのiPhoneアプリ3本。">
+<meta name="description" content="本業のあと、90分だけ。平日の夜、消えてない？ 副業を続けるアプリを3本つくりました。集中タイマー・習慣トラッカー・本業と副業を分ける家計簿。ログイン不要、データは端末の中だけ。">
 <!-- SNSでシェアされたときの表示 -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://imhmh0428-hash.github.io/ftc-apps/">
-<meta property="og:title" content="本業のあとの90分を、副業の時間にする。">
-<meta property="og:description" content="時間・習慣・お金。副業を続けるためのiPhoneアプリ3本。">
+<meta property="og:title" content="本業のあと、90分だけ。副業を続けるアプリを3本つくった">
+<meta property="og:description" content="平日の夜、消えてない？ 時間・習慣・お金を見えるようにするiPhoneアプリ3本。">
 <meta property="og:image" content="https://imhmh0428-hash.github.io/ftc-apps/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <!-- App Store 公開後、Safariでアプリのバナーを出す: content="app-id=XXXXXXXXXX" -->
@@ -62,8 +62,10 @@ p{margin:0}
 
 /* hero */
 .hero{padding-top:clamp(40px,9vw,104px);padding-bottom:clamp(40px,6vw,72px)}
-.hero h1{font-size:clamp(30px,4.6vw,58px)}
+.hero h1{font-size:clamp(38px,6vw,76px);line-height:1.2}
 .hero h1 span{display:inline-block}
+.hero h1 .em{color:var(--green-ink)}
+.hero .tagline{display:inline-block;margin-top:20px;padding:10px 18px;border-radius:12px;background:var(--green);color:#fff;font-weight:700;font-size:clamp(16px,1.9vw,22px);line-height:1.4}
 .hero .lead{margin-top:24px;font-size:clamp(16px,1.8vw,19px);color:var(--muted);max-width:34em}
 .hero .actions{margin-top:32px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
 .hero .note{font-size:14px;color:var(--muted)}
@@ -187,8 +189,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <section class="wrap hero">
     <div class="hero-top">
     <div class="hero-copy">
-    <h1><span>本業のあとの90分を、</span><span>副業の時間にする。</span></h1>
-    <p class="lead">時間を守るタイマー、続けたことが見える習慣チェック、本業と副業を分ける家計簿。副業を続けるためのiPhoneアプリを3本つくりました。</p>
+    <h1><span>本業のあと、</span><span class="em">90分だけ。</span></h1>
+    <p class="tagline">副業を続けるアプリを3本つくった</p>
+    <p class="lead">平日の夜、消えてない？ 時間を守るタイマー、続けたことが見える習慣チェック、本業と副業を分ける家計簿。副業を続けるためのiPhoneアプリです。</p>
     <div class="actions">
       <a class="btn btn-primary" data-app="focustimer" data-placement="hero" href="#">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.3.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.8-4.1zM13.9 5.1c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>
