@@ -10,6 +10,7 @@
 | [threads-post.md](threads-post.md) | Threads の投稿（画像4枚つき） | 副業継続のThreads画像 |
 | [tiktok-post.md](tiktok-post.md) | TikTok の写真投稿・動画用キャプション、固定コメント | TikTok用画像（副業の90分） |
 | [note-article.md](note-article.md) | note 記事の原稿（モグゾー登場） | note見出し画像（副業の90分）、note記事中の画像（モグゾー入り） |
+| [youtube-script.md](youtube-script.md) | YouTube 動画の台本（本編約6分・ショート版）、概要欄、タグ、固定コメント | YouTubeサムネイル（副業の90分）、Instagramリール用画像（ショート版の背景） |
 
 Instagram のリールは「Instagramリール用画像（副業の90分）」、YouTube は「YouTubeサムネイル（副業の90分）」を使います。
 
@@ -33,5 +34,6 @@ Instagram のリールは「Instagramリール用画像（副業の90分）」�
 - Threads: `https://imhmh0428-hash.github.io/ftc-apps/?src=threads`
 - TikTok: `https://imhmh0428-hash.github.io/ftc-apps/?src=tiktok`
 - note: `https://imhmh0428-hash.github.io/ftc-apps/?src=note`
+- YouTube（概要欄）: `https://imhmh0428-hash.github.io/ftc-apps/?src=youtube`
 
 ※ このフォルダは LP（`lp/`）とは別なので、GitHub Pages には公開されません。ただしリポジトリ自体が公開なので、GitHub 上では誰でも読めます。
