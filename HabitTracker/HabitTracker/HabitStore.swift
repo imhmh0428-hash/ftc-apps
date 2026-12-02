@@ -26,14 +26,6 @@ final class HabitStore: ObservableObject {
 
     init() {
         load()
-        if habits.isEmpty {
-            habits = [
-                Habit(name: "朝の情報発信チェック"),
-                Habit(name: "AI時短ツールを1つ試す"),
-                Habit(name: "寝る前のスマホ断ち")
-            ]
-            save()
-        }
     }
 
     func addHabit(named name: String) {

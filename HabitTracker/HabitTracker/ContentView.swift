@@ -35,15 +35,18 @@ struct ContentView: View {
                             .frame(maxWidth: .infinity, alignment: .center)
                         Spacer()
                     } else {
-                        ScrollView {
-                            VStack(spacing: 12) {
-                                ForEach(store.habits) { habit in
-                                    HabitRow(habit: habit, store: store)
-                                }
-                                .onDelete(perform: store.delete)
+                        // スワイプで削除できるよう List を使う（ScrollView では onDelete が効かない）
+                        List {
+                            ForEach(store.habits) { habit in
+                                HabitRow(habit: habit, store: store)
+                                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                                    .listRowSeparator(.hidden)
+                                    .listRowBackground(Color.clear)
                             }
-                            .padding(.bottom, 24)
+                            .onDelete(perform: store.delete)
                         }
+                        .listStyle(.plain)
+                        .scrollContentBackground(.hidden)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -96,6 +99,8 @@ private struct HabitRow: View {
                     .font(.system(size: 28))
                     .foregroundColor(done ? Color.ftcGreen : .white.opacity(0.25))
             }
+            // List の行全体ではなく、丸だけをタップ対象にする
+            .buttonStyle(.borderless)
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(habit.name)
