@@ -9,6 +9,7 @@ private extension Color {
 
 struct ContentView: View {
     @StateObject private var model = TimerModel()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ZStack {
@@ -97,6 +98,12 @@ struct ContentView: View {
             .padding(.horizontal, 24)
         }
         .preferredColorScheme(.dark)
+        .onChange(of: scenePhase) { _, phase in
+            // 閉じていた間に進んだ時間を反映する
+            if phase == .active {
+                model.refresh()
+            }
+        }
     }
 }
 
