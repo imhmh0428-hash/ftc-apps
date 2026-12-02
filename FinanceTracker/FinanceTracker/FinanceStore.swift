@@ -59,14 +59,6 @@ final class FinanceStore: ObservableObject {
 
     init() {
         load()
-        if entries.isEmpty {
-            entries = [
-                Entry(date: Date(), source: .mainJob, type: .income, amount: 280000, memo: "給与"),
-                Entry(date: Date(), source: .sideJob, type: .income, amount: 980, memo: "note記事"),
-                Entry(date: Date(), source: .sideJob, type: .expense, amount: 1500, memo: "LINE公式 月額")
-            ]
-            save()
-        }
     }
 
     func addEntry(source: IncomeSource, type: EntryType, amount: Int, memo: String, date: Date = Date()) {

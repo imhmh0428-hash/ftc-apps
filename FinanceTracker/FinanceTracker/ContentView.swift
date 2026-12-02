@@ -58,14 +58,17 @@ struct ContentView: View {
                             .frame(maxWidth: .infinity, alignment: .center)
                         Spacer()
                     } else {
-                        ScrollView {
-                            VStack(spacing: 10) {
-                                ForEach(allEntriesThisMonthSorted) { entry in
-                                    EntryRow(entry: entry, store: store)
-                                }
+                        // スワイプで削除できるよう List を使う（ScrollView では swipeActions が効かない）
+                        List {
+                            ForEach(allEntriesThisMonthSorted) { entry in
+                                EntryRow(entry: entry, store: store)
+                                    .listRowInsets(EdgeInsets(top: 5, leading: 0, bottom: 5, trailing: 0))
+                                    .listRowSeparator(.hidden)
+                                    .listRowBackground(Color.clear)
                             }
-                            .padding(.bottom, 24)
                         }
+                        .listStyle(.plain)
+                        .scrollContentBackground(.hidden)
                     }
                 }
                 .padding(.horizontal, 20)
