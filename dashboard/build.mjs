@@ -13,7 +13,7 @@ const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 const exists = (f) => fs.existsSync(path.join(root, f));
 
 const APPS = ["FocusTimer", "HabitTracker", "FinanceTracker"];
-const TEXT = /\.(swift|md|html|yml|yaml|json|pbxproj|mjs|js|ts|tsx|css)$|^\.gitignore$/;
+const TEXT = /\.(swift|md|html|yml|yaml|json|pbxproj|mjs|js|ts|tsx|py|css)$|^\.gitignore$/;
 // 自動生成されるファイルは行数に数えない
 const GENERATED = /(^|\/)package-lock\.json$/;
 
@@ -25,6 +25,7 @@ const kindOf = (f) => {
   if (f.endsWith(".html")) return "web";
   if (f.endsWith(".md")) return "doc";
   if (/\.tsx?$/.test(f)) return "ts";
+  if (f.endsWith(".py")) return "py";
   if (/\.(yml|yaml|json)$/.test(f) || f.endsWith(".gitignore")) return "ci";
   return "image";
 };
