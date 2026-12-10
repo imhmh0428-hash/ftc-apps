@@ -13,7 +13,9 @@ const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 const exists = (f) => fs.existsSync(path.join(root, f));
 
 const APPS = ["FocusTimer", "HabitTracker", "FinanceTracker"];
-const TEXT = /\.(swift|md|html|yml|yaml|json|pbxproj|mjs|js|css)$|^\.gitignore$/;
+const TEXT = /\.(swift|md|html|yml|yaml|json|pbxproj|mjs|js|ts|tsx|css)$|^\.gitignore$/;
+// 自動生成されるファイルは行数に数えない
+const GENERATED = /(^|\/)package-lock\.json$/;
 
 // ---- ファイル ----
 const files = git("ls-files").split("\n").filter(Boolean).filter((f) => !f.startsWith("dashboard/"));
@@ -22,11 +24,12 @@ const kindOf = (f) => {
   if (/\.(pbxproj)$/.test(f) || f.endsWith("Contents.json")) return "xcode";
   if (f.endsWith(".html")) return "web";
   if (f.endsWith(".md")) return "doc";
-  if (/\.(yml|yaml)$/.test(f) || f === ".gitignore") return "ci";
+  if (/\.tsx?$/.test(f)) return "ts";
+  if (/\.(yml|yaml|json)$/.test(f) || f.endsWith(".gitignore")) return "ci";
   return "image";
 };
 const fileInfo = files.map((f) => {
-  const text = TEXT.test(path.basename(f)) || TEXT.test(f);
+  const text = (TEXT.test(path.basename(f)) || TEXT.test(f)) && !GENERATED.test(f);
   const body = text ? read(f) : "";
   return {
     path: f,
