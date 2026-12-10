@@ -6,6 +6,7 @@
 | ファイル | 中身 | 使う画像（Canva のデザイン名） |
 |---|---|---|
 | [x-thread.md](x-thread.md) | X のスレッド5連投（画像4枚つき） | Xスレッド用横長画像 |
+| [x-updates.md](x-updates.md) | X の投稿3本（FocusTimer の改善、15秒の紹介動画、動画をコードで作った話） | なし（アプリの画面と `video/` の紹介動画を使う） |
 | [sns-posts.md](sns-posts.md) | X の日々の投稿・リリース告知、Instagram、Threads、運用のコツ | 副業継続のInstagramカルーセル |
 | [threads-post.md](threads-post.md) | Threads の投稿（画像4枚つき） | 副業継続のThreads画像 |
 | [tiktok-post.md](tiktok-post.md) | TikTok の写真投稿・動画用キャプション、固定コメント | TikTok用画像（副業の90分） |
