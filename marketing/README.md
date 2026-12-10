@@ -10,6 +10,7 @@
 | [sns-posts.md](sns-posts.md) | X の日々の投稿・リリース告知、Instagram、Threads、運用のコツ | 副業継続のInstagramカルーセル |
 | [instagram-updates.md](instagram-updates.md) | Instagram の投稿3本（15秒の紹介動画、平日の夜の使い方、FocusTimer の改善） | なし（アプリの画面と `video/` の紹介動画を使う） |
 | [threads-post.md](threads-post.md) | Threads の投稿（画像4枚つき） | 副業継続のThreads画像 |
+| [threads-updates.md](threads-updates.md) | Threads の投稿3本（FocusTimer の改善、15秒の紹介動画、90分で固定した理由） | なし（アプリの画面と `video/` の紹介動画を使う） |
 | [tiktok-post.md](tiktok-post.md) | TikTok の写真投稿・動画用キャプション、固定コメント | TikTok用画像（副業の90分） |
 | [note-article.md](note-article.md) | note 記事の原稿（モグゾー登場） | note見出し画像（副業の90分）、note記事中の画像（モグゾー入り） |
 | [youtube-script.md](youtube-script.md) | YouTube 動画の台本（本編約6分・ショート版）、概要欄、タグ、固定コメント | YouTubeサムネイル（副業の90分）、Instagramリール用画像（ショート版の背景） |
