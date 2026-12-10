@@ -151,7 +151,7 @@ const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
 const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => n.toLocaleString('ja-JP');
-const KIND = {swift:['Swift','#f2b15a'], ts:['TypeScript（動画）','#ffd27a'], web:['LP（HTML）','#e98a6b'], doc:['文書（md）','#ecd2b0'], xcode:['Xcode 設定','#b9764a'], ci:['ワークフロー・設定','#d98aa0'], image:['画像','#7f6656']};
+const KIND = {swift:['Swift','#f2b15a'], ts:['TypeScript（動画）','#ffd27a'], py:['Python（ツール）','#c9a27e'], web:['LP（HTML）','#e98a6b'], doc:['文書（md）','#ecd2b0'], xcode:['Xcode 設定','#b9764a'], ci:['ワークフロー・設定','#d98aa0'], image:['画像','#7f6656']};
 const TCOL = {'未設定':'#ffd27a','体験を書く':'#e98a6b','画像を入れる':'#ecd2b0','公開後に差し替え':'#b9764a'};
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -165,7 +165,7 @@ $('stats').innerHTML = [['アプリ', D.apps.length, '本'], ['Swift', fmt(swift
 
 // ---- 01 map ----
 const areas = [...new Set(D.files.map(f => f.area))];
-const acol = a => { const ks = D.files.filter(f => f.area === a).map(f => f.kind); const top = ['swift','ts','web','doc','image','xcode','ci'].find(k => ks.includes(k)); return KIND[top][1]; };
+const acol = a => { const ks = D.files.filter(f => f.area === a).map(f => f.kind); const top = ['swift','ts','py','web','doc','image','xcode','ci'].find(k => ks.includes(k)); return KIND[top][1]; };
 const nodes = areas.map(a => ({id: a, hub: true, area: a, r: 7, c: acol(a)}))
   .concat(D.files.map(f => ({id: f.path, area: f.area, kind: f.kind, r: 2.5 + Math.sqrt((f.lines || f.bytes / 3000) + 4) * .45 + (D.touches[f.path] || 0) * .5, c: KIND[f.kind][1], f})));
 const idx = new Map(nodes.map((n, i) => [n.id, i]));
