@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ftc-apps ダッシュボード</title>
+<meta name="claude:search" content="SwiftUI の iPhone アプリ3本を収めたリポジトリの状態を、7つのパネルで見るダッシュボード。ファイル同士のつながりを描いたネットワーク図、アプリごとのコード、App Store 申請までの準備、発信用の原稿、コミットの流れ、残っている作業を並べる。暗い背景に琥珀色の線と文字の、ターミナル風の管制画面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* VOICE  work: 管制室のモニター。密度高く、静かに光る
+   IDEA   リポジトリを星図のように見る、暗いコンソールの7画面
+   PICTURE ファイルとコミットのつながりを描いた大きなネットワーク図
+   COLOUR 焦げ茶の地、琥珀の線と点、サーモンとクリームの補助色
+   TYPE   JetBrains Mono（見出し・数字）+ Noto Sans JP（本文）
+   LAYOUT 12列。上段 地図8:アプリ4、中段 6:6、下段 4:4:4。720px で2列、600px 以下は1列 */
+:root{color-scheme:dark;--bg:#0f0a07;--pn:#170f0b;--pn2:#1f150f;--ln:#4a3022;--ln2:#6b4330;--ink:#f3e3cf;--dim:#b39a84;--mute:#7f6656;--amb:#f2b15a;--sal:#e98a6b;--crm:#ecd2b0;--hot:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:15px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;padding:14px max(14px,env(safe-area-inset-left,0px)) 0}
+.mono,h1,h2,.ph b,.num,.k{font-family:"JetBrains Mono",ui-monospace,monospace}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:4px 2px 14px;border-bottom:1px solid var(--ln)}
+.brand{background:var(--sal);color:#1a0f09;padding:10px 18px;border-radius:3px;text-align:center}
+.brand b{display:block;font:700 18px/1.1 "JetBrains Mono",monospace;letter-spacing:.02em}
+.brand span{font-size:12px}
+h1{font-size:clamp(17px,2vw,22px);line-height:1.2;margin:0;font-weight:700;text-wrap:balance}
+.sub{color:var(--dim);font-size:13px;margin-top:4px}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stat .k{display:block;font-size:12px;color:var(--dim)}
+.stat .num{font-size:28px;font-weight:700;line-height:1.1;white-space:nowrap}
+.stat small{font-size:12px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;padding:12px 0}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:4px;display:flex;flex-direction:column;position:relative}
+.pn.on{border-color:var(--sal);box-shadow:0 0 0 1px var(--sal) inset}
+.ph{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--ln)}
+.ph b{background:var(--sal);color:#1a0f09;font-size:12px;padding:1px 6px;border-radius:2px}
+h2{font-size:14px;margin:0;font-weight:700;flex:1;letter-spacing:.01em}
+.ph .meta{font:13px "JetBrains Mono",monospace;color:var(--dim);white-space:nowrap}
+.ph .st{font:700 12px "JetBrains Mono",monospace;color:var(--amb)}
+.pb{padding:12px;flex:1;display:flex;flex-direction:column;gap:10px}
+#p1{grid-column:span 8}#p2{grid-column:span 4}#p3{grid-column:span 6}#p4{grid-column:span 6}#p5,#p6,#p7{grid-column:span 4}
+.map{position:relative;flex:1;min-height:520px;padding:0}
+.map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;background:rgba(15,10,7,.86);border:1px solid var(--ln);border-radius:3px;font:13px/1.6 "JetBrains Mono",monospace}
+.areas{left:12px;top:12px;padding:6px;width:min(250px,44%)}
+.areas button{display:flex;width:100%;gap:8px;align-items:center;padding:3px 8px;border-radius:2px;text-align:left;min-height:30px}
+.areas button[aria-pressed=true]{background:var(--amb);color:#1a0f09}
+.areas i{width:8px;height:8px;border-radius:50%;flex:none}
+.areas span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.term{left:12px;bottom:12px;padding:8px 10px;width:min(250px,44%);max-height:40%;overflow:hidden}
+.term div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+.term .h{color:var(--amb)}
+.foot{right:12px;bottom:12px;padding:4px 10px;color:var(--dim)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tab{border:1px solid var(--ln2);border-radius:3px;padding:8px;text-align:left;background:var(--pn2);min-height:44px}
+.tab[aria-selected=true]{border-color:var(--amb);box-shadow:0 0 0 1px var(--amb) inset}
+.tab b{display:block;font:700 13px "JetBrains Mono",monospace;overflow:hidden;text-overflow:ellipsis}
+.tab small{color:var(--dim);font:12px "JetBrains Mono",monospace}
+.bar{height:4px;background:var(--ln);border-radius:2px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sal)}
+.app{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px}
+.phone{border:2px solid var(--ln2);border-radius:16px;overflow:hidden;background:#000;align-self:start}
+.phone img{display:block;width:100%}
+.app h3{margin:0;font-size:17px;line-height:1.3}
+.app p{margin:4px 0 8px;color:var(--dim);font-size:13px}
+.app ul{margin:0;padding-left:18px;font-size:13px}
+.app li{margin:2px 0}
+.code{background:#0c0805;border:1px solid var(--ln);border-radius:3px;padding:8px 10px;font:13px/1.7 "JetBrains Mono",monospace}
+.code .r{display:grid;grid-template-columns:minmax(0,1fr) 34% auto;gap:10px;align-items:center}
+.code .r span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code .r .bar{margin:0}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--ln2);border-radius:999px;padding:4px 12px;font-size:13px;min-height:32px}
+.chip[aria-pressed=true]{background:var(--amb);border-color:var(--amb);color:#1a0f09;font-weight:700}
+.stackbar{display:flex;height:10px;border-radius:2px;overflow:hidden;gap:2px}
+.rows{flex:1 1 0;min-height:330px;overflow:auto}
+.pipe{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:12px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--ln)}
+.steps li:last-child{border:0}
+.box{width:18px;height:18px;border-radius:3px;border:1.5px solid var(--ln2);margin-top:2px;display:grid;place-items:center;font:700 12px "JetBrains Mono",monospace}
+.ok .box{background:var(--sal);border-color:var(--sal);color:#1a0f09}
+.wait .box{border-color:var(--amb);border-radius:50%;border-right-color:transparent}
+.out .box{border-style:dashed}
+.steps small{display:block;color:var(--dim);font:12px/1.5 "JetBrains Mono",monospace}
+.done{border:1px solid var(--sal);border-radius:4px;padding:12px;align-self:start}
+.done .num{font-size:40px;text-align:left;font-weight:700;color:var(--hot)}
+.segs{display:grid;gap:3px;margin:8px 0}
+.segs i{height:14px;background:var(--ln)}
+.segs i.f{background:var(--sal)}
+.done p{margin:0;color:var(--dim);font-size:13px}
+.fig{position:relative;min-height:240px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "JetBrains Mono",monospace;fill:var(--ink)}
+.legend{display:grid;gap:4px;font-size:13px}
+.legend div{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center}
+.legend i{width:10px;height:10px;border-radius:2px}
+.sched{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:2px 10px;font-size:13px}
+.sched span:nth-child(3n+1),.sched span:nth-child(3n+2){font-family:"JetBrains Mono",monospace;color:var(--amb);white-space:nowrap}
+.note{font-size:12px;color:var(--mute)}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.clist{list-style:none;margin:0;padding:0;font-size:13px}
+.clist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:4px 0;border-bottom:1px solid var(--ln)}
+.clist .mono{color:var(--amb)}
+.add{color:var(--crm);font:12px "JetBrains Mono",monospace;white-space:nowrap}
+.todo{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto}
+.todo li{padding:7px 0;border-bottom:1px solid var(--ln);font-size:13px}
+.pill{display:inline-block;font-size:12px;border-radius:2px;padding:0 6px;margin-right:6px;color:#1a0f09;font-weight:700}
+.todo .mono{display:block;color:var(--dim);font-size:12px;overflow-wrap:anywhere}
+.ticker{border-top:1px solid var(--ln);overflow:hidden;white-space:nowrap;font:13px "JetBrains Mono",monospace;color:var(--dim);padding:8px 0;margin:0 calc(-1*max(14px,env(safe-area-inset-left,0px)))}
+.ticker div{display:inline-block;padding-left:100%;animation:tk 90s linear infinite}
+.ticker b{color:var(--amb);margin:0 14px}
+@keyframes tk{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.ticker div{animation:none;padding-left:14px}}
+@media (max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#p1{grid-column:1/-1}#p2,#p3,#p4,#p5,#p6,#p7{grid-column:span 1}#p7{grid-column:1/-1}.pipe{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:auto minmax(0,1fr)}.stats{grid-column:1/-1}}
+@media (max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}#p1,#p2,#p3,#p4,#p5,#p6,#p7{grid-column:1/-1}.map{min-height:440px}.top{grid-template-columns:minmax(0,1fr)}.brand{justify-self:start}.stats{gap:16px}.stat .num{font-size:22px}.term{display:none}.areas{width:auto;right:12px;display:flex;flex-wrap:nowrap;overflow-x:auto}.areas button{width:auto;flex:none}#m1{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>ftc-apps</b><span>iPhone アプリ3本</span></div>
+  <div><h1 id="title">リポジトリの状態</h1><div class="sub" id="sub"></div></div>
+  <div class="stats" id="stats"></div>
+</header>
+<main class="grid">
+  <section class="pn on" id="p1"><div class="ph"><b>01</b><h2>リポジトリの地図</h2><span class="meta" id="m1"></span><span class="st">LIVE</span></div>
+    <div class="pb map"><canvas id="cv" aria-label="ファイルとコミットのつながりの図"></canvas>
+      <div class="ov areas" id="areas"></div><div class="ov term" id="term"></div><div class="ov foot" id="foot"></div></div></section>
+  <section class="pn" id="p2"><div class="ph"><b>02</b><h2>アプリ</h2><span class="meta" id="m2"></span></div>
+    <div class="pb"><div class="tabs" id="tabs" role="tablist"></div><div class="app" id="app"></div><div class="code" id="appcode"></div></div></section>
+  <section class="pn" id="p3"><div class="ph"><b>03</b><h2>コード量（行）</h2><span class="meta" id="m3"></span></div>
+    <div class="pb"><div class="stackbar" id="sbar"></div><div class="chips" id="chips"></div><div class="code rows" id="rows"></div></div></section>
+  <section class="pn" id="p4"><div class="ph"><b>04</b><h2>App Store までの道のり</h2><span class="meta" id="m4"></span></div>
+    <div class="pb pipe"><ul class="steps" id="steps"></ul><div class="done" id="done"></div></div></section>
+  <section class="pn" id="p5"><div class="ph"><b>05</b><h2>発信の原稿</h2><span class="meta" id="m5"></span></div>
+    <div class="pb"><div class="fig" id="ring"><svg></svg></div><div class="legend" id="leg"></div>
+      <div><div class="note">最初の1週間の投稿予定（marketing/README.md）</div><div class="sched" id="sched"></div></div></div></section>
+  <section class="pn" id="p6"><div class="ph"><b>06</b><h2>コミットの流れ</h2><span class="meta" id="m6"></span></div>
+    <div class="pb"><div class="fig" id="hist" style="min-height:200px"><svg></svg></div><div class="days" id="days"></div><ul class="clist" id="clist"></ul></div></section>
+  <section class="pn" id="p7"><div class="ph"><b>07</b><h2>残っていること</h2><span class="meta" id="m7"></span></div>
+    <div class="pb"><div class="chips" id="tchips"></div><ul class="todo" id="todo"></ul></div></section>
+</main>
+<div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n.toLocaleString('ja-JP');
+const KIND = {swift:['Swift','#f2b15a'], web:['LP（HTML）','#e98a6b'], doc:['文書（md）','#ecd2b0'], xcode:['Xcode 設定','#b9764a'], ci:['ワークフロー','#d98aa0'], image:['画像','#7f6656']};
+const TCOL = {'未設定':'#ffd27a','体験を書く':'#e98a6b','画像を入れる':'#ecd2b0','公開後に差し替え':'#b9764a'};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---- header ----
+const swiftLines = D.files.filter(f => f.kind === 'swift').reduce((a, f) => a + f.lines, 0);
+const checkable = D.steps.filter(s => s.ok !== null), okN = checkable.filter(s => s.ok).length;
+$('title').textContent = `App Store 申請の準備、リポジトリで確かめられる ${okN}/${checkable.length} がそろっています`;
+$('sub').textContent = `最新コミット ${D.built[0]}（${D.built[1]}）時点 · node dashboard/build.mjs で更新`;
+$('stats').innerHTML = [['アプリ', D.apps.length, '本'], ['Swift', fmt(swiftLines), '行'], ['コミット', D.commits.length, '件'], ['PR', D.merged, '件'], ['残り', D.todo.length, '件']]
+  .map(([k, v, u]) => `<div class="stat"><span class="k">${k}</span><span class="num">${e(v)}</span><small> ${u}</small></div>`).join('');
+
+// ---- 01 map ----
+const areas = [...new Set(D.files.map(f => f.area))];
+const acol = a => { const ks = D.files.filter(f => f.area === a).map(f => f.kind); const top = ['swift','web','doc','image','xcode','ci'].find(k => ks.includes(k)); return KIND[top][1]; };
+const nodes = areas.map(a => ({id: a, hub: true, area: a, r: 7, c: acol(a)}))
+  .concat(D.files.map(f => ({id: f.path, area: f.area, kind: f.kind, r: 2.5 + Math.sqrt((f.lines || f.bytes / 3000) + 4) * .45 + (D.touches[f.path] || 0) * .5, c: KIND[f.kind][1], f})));
+const idx = new Map(nodes.map((n, i) => [n.id, i]));
+const links = D.files.map(f => ({s: idx.get(f.area), t: idx.get(f.path), w: 1, tree: true}))
+  .concat(D.cochange.filter(([a, b]) => idx.has(a) && idx.has(b)).map(([a, b, w]) => ({s: idx.get(a), t: idx.get(b), w})));
+const nb = nodes.map(() => new Set());
+links.forEach(l => { nb[l.s].add(l.t); nb[l.t].add(l.s); });
+$('m1').textContent = `ファイル ${D.files.length} · つながり ${links.length}`;
+$('foot').textContent = `nodes ${nodes.length} · links ${links.length} · commits ${D.commits.length}`;
+$('term').innerHTML = `<div class="h">$ git log --oneline</div>` + D.commits.slice(0, 7).map(c => `<div>✓ ${e(c.hash)} ${e(c.subject)}</div>`).join('');
+let focusArea = null, hover = -1, pick = -1;
+const drawAreas = () => { $('areas').innerHTML = areas.map(a => `<button data-a="${e(a)}" aria-pressed="${focusArea === a}"><i style="background:${acol(a)}"></i><span>${e(a)}/</span><span class="num">${D.files.filter(f => f.area === a).length}</span></button>`).join(''); };
+drawAreas();
+$('areas').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; focusArea = focusArea === b.dataset.a ? null : b.dataset.a; pick = -1; drawAreas(); });
+const cv = $('cv'), cx = cv.getContext('2d');
+let W = 0, H = 0, seed = 7;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+nodes.forEach(n => { n.x = (rnd() - .5) * 400; n.y = (rnd() - .5) * 300; n.vx = 0; n.vy = 0; });
+const step = (k) => {
+  for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+    const a = nodes[i], b = nodes[j]; let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy + .01;
+    const f = (a.hub && b.hub ? 2600 : 520) / d2 * k; a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f; }
+  links.forEach(l => { const a = nodes[l.s], b = nodes[l.t], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+    const want = l.tree ? 46 : 90, f = (d - want) / d * (l.tree ? .06 : .012 * l.w) * k; a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f; });
+  nodes.forEach(n => { n.vx -= n.x * .004 * k; n.vy -= n.y * .006 * k; n.vx *= .82; n.vy *= .82; n.x += n.vx; n.y += n.vy; });
+};
+for (let i = 0; i < 500; i++) step(1);
+let sc = 1, ox = 0, oy = 0;
+const fit = () => { const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y); const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const padL = W > 700 ? 290 : 30, pad = 40, padR = W > 700 ? 130 : 90; sc = Math.min((W - padL - padR) / (maxX - minX || 1), (H - pad * 2 - (W > 700 ? 0 : 80)) / (maxY - minY || 1));
+  ox = padL + (W - padL - padR - (maxX - minX) * sc) / 2 - minX * sc; oy = (W > 700 ? pad : pad + 80) + (H - pad * 2 - (W > 700 ? 0 : 80) - (maxY - minY) * sc) / 2 - minY * sc; };
+const P = n => [n.x * sc + ox, n.y * sc + oy];
+const resize = () => { const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); fit(); };
+const ro1 = new ResizeObserver(() => { resize(); if (reduce) draw(0); }); ro1.observe(cv);
+const lit = i => { const sel = pick >= 0 ? pick : hover; if (sel >= 0) return i === sel || nb[sel].has(i); if (focusArea) return nodes[i].area === focusArea; return true; };
+const draw = (t) => {
+  cx.clearRect(0, 0, W, H);
+  cx.fillStyle = 'rgba(233,138,107,.05)'; for (let x = 0; x < W; x += 28) for (let y = 0; y < H; y += 28) cx.fillRect(x, y, 1, 1);
+  links.forEach((l, k) => { const a = nodes[l.s], b = nodes[l.t], on = lit(l.s) && lit(l.t); const [x1, y1] = P(a), [x2, y2] = P(b);
+    cx.strokeStyle = l.tree ? `rgba(185,118,74,${on ? .45 : .08})` : `rgba(242,177,90,${on ? Math.min(.25 + l.w * .1, .7) : .05})`; cx.lineWidth = l.tree ? .8 : .6 + l.w * .3;
+    cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
+    if (!l.tree && on && !reduce) { const p = ((t / 2600) + k * .137) % 1; cx.fillStyle = '#ffd27a'; cx.beginPath(); cx.arc(x1 + (x2 - x1) * p, y1 + (y2 - y1) * p, 1.6, 0, 7); cx.fill(); } });
+  nodes.forEach((n, i) => { const [x, y] = P(n), on = lit(i); cx.globalAlpha = on ? 1 : .18;
+    const g = cx.createRadialGradient(x - n.r * .35, y - n.r * .35, 0, x, y, n.r); g.addColorStop(0, '#fff3dc'); g.addColorStop(.35, n.c); g.addColorStop(1, '#3a2216');
+    cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, n.r, 0, 7); cx.fill();
+    if (n.hub) { cx.strokeStyle = n.c; cx.lineWidth = 1; cx.beginPath(); cx.arc(x, y, n.r + 4, 0, 7); cx.stroke(); }
+    cx.globalAlpha = 1; });
+  cx.font = '600 13px "JetBrains Mono", monospace'; cx.textBaseline = 'middle';
+  nodes.forEach((n, i) => { if (!n.hub || !lit(i)) return; const [x, y] = P(n); const s = n.id + '/'; cx.lineWidth = 4; cx.strokeStyle = '#0f0a07'; cx.strokeText(s, x + 13, y); cx.fillStyle = '#ecd2b0'; cx.fillText(s, x + 13, y); });
+  const sel = pick >= 0 ? pick : hover;
+  if (sel >= 0) { const n = nodes[sel], [x, y] = P(n); const s = n.hub ? `${n.id}/ · ${nb[sel].size} files` : `${n.id} · ${n.f.lines ? n.f.lines + ' 行' : Math.round(n.f.bytes / 1024) + ' KB'} · ${D.touches[n.id] || 0} commits`;
+    const w = cx.measureText(s).width + 20, bx = Math.min(Math.max(x - w / 2, 8), W - w - 8), by = y - n.r - 34 < 8 ? y + n.r + 10 : y - n.r - 34;
+    cx.fillStyle = 'rgba(15,10,7,.94)'; cx.fillRect(bx, by, w, 26); cx.strokeStyle = '#ffd27a'; cx.lineWidth = 1.2; cx.strokeRect(bx + .5, by + .5, w - 1, 25); cx.fillStyle = '#ffd27a'; cx.fillText(s, bx + 10, by + 13); }
+};
+const near = ev => { const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top; let best = -1, bd = 18 * 18;
+  nodes.forEach((n, i) => { const [x, y] = P(n), d = (x - mx) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; best = i; } }); return best; };
+cv.addEventListener('pointermove', ev => { hover = near(ev); cv.style.cursor = hover >= 0 ? 'pointer' : 'default'; if (reduce) draw(0); });
+cv.addEventListener('pointerleave', () => { hover = -1; if (reduce) draw(0); });
+cv.addEventListener('click', ev => { const i = near(ev); pick = pick === i ? -1 : i; if (reduce) draw(0); });
+if (!reduce) { const loop = t => { nodes.forEach(n => { n.x += Math.sin(t / 1900 + n.r * 3) * .03; n.y += Math.cos(t / 2300 + n.r * 5) * .03; }); draw(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+
+// ---- 02 apps ----
+const maxApp = Math.max(...D.apps.map(a => a.swift.reduce((s, f) => s + f.lines, 0)));
+let cur = 0;
+const drawApp = () => {
+  $('tabs').innerHTML = D.apps.map((a, i) => { const n = a.swift.reduce((s, f) => s + f.lines, 0);
+    return `<button class="tab" role="tab" aria-selected="${i === cur}" data-i="${i}"><b>${e(a.name)}</b><small>Swift ${fmt(n)} 行</small><div class="bar"><i style="width:${n / maxApp * 100}%"></i></div></button>`; }).join('');
+  const a = D.apps[cur];
+  $('app').innerHTML = `${a.image ? `<div class="phone"><img src="${e(a.image)}" alt="${e(a.name)} の画面"></div>` : '<div></div>'}
+    <div><h3>${e(a.tagline || a.name)}</h3><p>${e(a.summary)}</p><ul>${a.features.map(f => `<li>${e(f)}</li>`).join('')}</ul></div>`;
+  const m = Math.max(...a.swift.map(f => f.lines));
+  $('appcode').innerHTML = a.swift.map(f => `<div class="r"><span>${e(f.path.split('/').pop())}</span><div class="bar"><i style="width:${f.lines / m * 100}%"></i></div><span class="num">${f.lines}</span></div>`).join('')
+    + `<div class="r" style="color:var(--dim)"><span>${e(a.bundle)}</span><span></span><span>${a.iphoneOnly ? 'iPhone' : 'iPhone/iPad'}</span></div>`;
+  $('m2').textContent = `スクショ ${a.shots} 枚`;
+};
+$('tabs').addEventListener('click', ev => { const b = ev.target.closest('.tab'); if (b) { cur = +b.dataset.i; drawApp(); } });
+$('tabs').addEventListener('keydown', ev => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { cur = (cur + (ev.key === 'ArrowRight' ? 1 : 2)) % 3; drawApp(); $('tabs').children[cur].focus(); } });
+drawApp();
+
+// ---- 03 code ----
+const textFiles = D.files.filter(f => f.lines > 0).sort((a, b) => b.lines - a.lines);
+const total = textFiles.reduce((s, f) => s + f.lines, 0);
+const kinds = Object.keys(KIND).filter(k => textFiles.some(f => f.kind === k));
+let kf = null;
+$('m3').textContent = `計 ${fmt(total)} 行`;
+$('sbar').innerHTML = kinds.map(k => `<i title="${KIND[k][0]}" style="flex:${textFiles.filter(f => f.kind === k).reduce((s, f) => s + f.lines, 0)};background:${KIND[k][1]}"></i>`).join('');
+const drawCode = () => {
+  $('chips').innerHTML = [null, ...kinds].map(k => { const n = textFiles.filter(f => !k || f.kind === k).reduce((s, f) => s + f.lines, 0);
+    return `<button class="chip" aria-pressed="${kf === k}" data-k="${k || ''}">${k ? KIND[k][0] : 'すべて'} <span class="mono">${fmt(n)}</span></button>`; }).join('');
+  const list = textFiles.filter(f => !kf || f.kind === kf), m = list[0]?.lines || 1;
+  $('rows').innerHTML = list.map(f => `<div class="r"><span title="${e(f.path)}">${e(f.path)}</span><div class="bar"><i style="width:${f.lines / m * 100}%;background:${KIND[f.kind][1]}"></i></div><span class="num">${f.lines}</span></div>`).join('');
+};
+$('chips').addEventListener('click', ev => { const b = ev.target.closest('.chip'); if (b) { kf = b.dataset.k || null; drawCode(); } });
+drawCode();
+
+// ---- 04 pipeline ----
+$('steps').innerHTML = D.steps.map(s => { const cls = s.ok === true ? 'ok' : s.ok === false ? 'wait' : 'out';
+  const det = s.ev ? `${e(s.ev.hash)} · ${e(s.ev.date)}` : e(s.note || '');
+  return `<li class="${cls}"><span class="box">${s.ok ? '✓' : ''}</span><div>${e(s.t)}<small>${det}</small></div></li>`; }).join('');
+$('m4').textContent = `${D.steps.filter(s => s.ok).length}/${D.steps.length}`;
+$('done').innerHTML = `<div class="note">完了の目安</div><div class="num">${okN}/${checkable.length}</div>
+  <div class="segs" style="grid-template-columns:repeat(${D.steps.length},1fr)">${D.steps.map(s => `<i class="${s.ok ? 'f' : ''}"></i>`).join('')}</div>
+  <p>確認できる準備のうち ${okN} 件が完了。残りは ${D.steps.filter(s => s.ok !== true).map(s => e(s.t)).join('、')}。</p>`;
+
+// ---- 05 marketing ----
+const mk = D.marketing, mtot = mk.reduce((s, m) => s + m.lines, 0), MC = ['#f2b15a', '#e98a6b', '#ecd2b0', '#b9764a', '#d98aa0', '#ffd27a'];
+$('m5').textContent = `${mk.length} 本 · ${fmt(mk.reduce((s, m) => s + m.chars, 0))} 字`;
+$('leg').innerHTML = mk.map((m, i) => `<div><i style="background:${MC[i % 6]}"></i><span>${e(m.label)}${m.todo ? ` <span class="note">要記入 ${m.todo}</span>` : ''}</span><span class="num">${m.lines} 行</span></div>`).join('');
+$('sched').innerHTML = D.schedule.map(s => `<span>${e(s.day)}</span><span>${e(s.time)}</span><span>${e(s.sns)}</span>`).join('');
+const ring = $('ring').querySelector('svg');
+const drawRing = () => { const w = ring.clientWidth, h = ring.clientHeight, R = Math.min(w, h) / 2 - 14, cxr = w / 2, cyr = h / 2; let a0 = -Math.PI / 2, out = '';
+  for (let k = 0; k < 72; k++) { const a = k / 72 * Math.PI * 2; out += `<line x1="${cxr + Math.cos(a) * (R + 4)}" y1="${cyr + Math.sin(a) * (R + 4)}" x2="${cxr + Math.cos(a) * (R + 9)}" y2="${cyr + Math.sin(a) * (R + 9)}" stroke="#4a3022"/>`; }
+  mk.forEach((m, i) => { const a1 = a0 + m.lines / mtot * Math.PI * 2 - .03, r1 = R - 18, big = a1 - a0 > Math.PI ? 1 : 0;
+    const p = (r, a) => `${cxr + Math.cos(a) * r} ${cyr + Math.sin(a) * r}`;
+    out += `<path d="M${p(R, a0)} A${R} ${R} 0 ${big} 1 ${p(R, a1)} L${p(r1, a1)} A${r1} ${r1} 0 ${big} 0 ${p(r1, a0)}Z" fill="${MC[i % 6]}"><title>${e(m.label)} ${m.lines} 行</title></path>`; a0 = a1 + .03; });
+  out += `<text x="${cxr}" y="${cyr - 4}" text-anchor="middle" style="font-size:34px;font-weight:700">${fmt(mtot)}</text><text x="${cxr}" y="${cyr + 22}" text-anchor="middle" style="fill:#b39a84">行の原稿</text>`;
+  ring.innerHTML = out; };
+const ro5 = new ResizeObserver(drawRing); ro5.observe(ring);
+
+// ---- 06 commits ----
+const byDay = {}; D.commits.forEach(c => { (byDay[c.date] ||= []).push(c); });
+const dayKeys = Object.keys(byDay).sort();
+let selDay = dayKeys[dayKeys.length - 1];
+$('m6').textContent = `${dayKeys[0]} → ${dayKeys[dayKeys.length - 1]}`;
+const hist = $('hist').querySelector('svg');
+const drawHist = () => { const w = hist.clientWidth, h = hist.clientHeight, top = 26, bot = 28, mx = Math.max(...dayKeys.map(d => byDay[d].length));
+  const bw = (w - 16) / dayKeys.length; let out = `<line x1="0" x2="${w}" y1="${h - bot}" y2="${h - bot}" stroke="#4a3022"/>`;
+  dayKeys.forEach((d, i) => { const n = byDay[d].length, bh = n / mx * (h - top - bot), x = 8 + i * bw + bw * .18, ww = bw * .64, on = d === selDay;
+    const add = byDay[d].reduce((s, c) => s + c.add, 0);
+    out += `<rect data-d="${d}" x="${x}" y="${h - bot - bh}" width="${ww}" height="${bh}" fill="${on ? '#ffd27a' : '#e98a6b'}" style="cursor:pointer"/>`;
+    out += `<text x="${x + ww / 2}" y="${h - bot - bh - 8}" text-anchor="middle">${n}</text>`;
+    out += `<text x="${x + ww / 2}" y="${h - 8}" text-anchor="middle" style="fill:#b39a84">${d.slice(5).replace('-', '/')}</text>`;
+    if (w > 420) out += `<text x="${x + ww / 2}" y="${h - bot - 8}" text-anchor="middle" style="font-size:12px;fill:#1a0f09">${bh > 30 ? '+' + add : ''}</text>`; });
+  hist.innerHTML = out; };
+const drawDay = () => { $('days').innerHTML = `<span class="note">${e(selDay)} のコミット ${byDay[selDay].length} 件（棒をクリックで切り替え）</span>`;
+  $('clist').innerHTML = byDay[selDay].map(c => `<li><span class="mono">${e(c.hash)}</span><span>${e(c.subject)}</span><span class="add">+${c.add} −${c.del}</span></li>`).join(''); drawHist(); };
+hist.addEventListener('click', ev => { const d = ev.target.dataset?.d; if (d) { selDay = d; drawDay(); } });
+const ro6 = new ResizeObserver(drawHist); ro6.observe(hist);
+drawDay();
+
+// ---- 07 todo ----
+const types = [...new Set(D.todo.map(t => t.type))];
+let tf = null;
+$('m7').textContent = `${D.todo.length} 件`;
+const drawTodo = () => {
+  $('tchips').innerHTML = [null, ...types].map(t => `<button class="chip" aria-pressed="${tf === t}" data-t="${e(t || '')}">${e(t || 'すべて')} <span class="mono">${D.todo.filter(x => !t || x.type === t).length}</span></button>`).join('');
+  $('todo').innerHTML = D.todo.filter(x => !tf || x.type === tf).map(x => `<li><span class="pill" style="background:${TCOL[x.type] || '#b39a84'}">${e(x.type)}</span>${e(x.text)}<span class="mono">${e(x.file)}:${e(x.line)}</span></li>`).join('') || '<li>なし</li>';
+};
+$('tchips').addEventListener('click', ev => { const b = ev.target.closest('.chip'); if (b) { tf = b.dataset.t || null; drawTodo(); } });
+drawTodo();
+
+// ---- ticker ----
+$('tick').innerHTML = D.commits.slice(0, 16).map(c => `<b>■</b>${e(c.subject)}`).join('');
+}
+</script>
+</body>
+</html>
