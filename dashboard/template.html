@@ -271,16 +271,16 @@ $('done').innerHTML = `<div class="note">完了の目安</div><div class="num">$
   <p>確認できる準備のうち ${okN} 件が完了。残りは ${D.steps.filter(s => s.ok !== true).map(s => e(s.t)).join('、')}。</p>`;
 
 // ---- 05 marketing ----
-const mk = D.marketing, mtot = mk.reduce((s, m) => s + m.lines, 0), MC = ['#f2b15a', '#e98a6b', '#ecd2b0', '#b9764a', '#d98aa0', '#ffd27a'];
+const mk = D.marketing, mtot = mk.reduce((s, m) => s + m.lines, 0), MC = ['#f2b15a', '#e98a6b', '#ecd2b0', '#b9764a', '#d98aa0', '#ffd27a', '#8fb3a0', '#c9a27e', '#a58fc9', '#7fa8c9'];
 $('m5').textContent = `${mk.length} 本 · ${fmt(mk.reduce((s, m) => s + m.chars, 0))} 字`;
-$('leg').innerHTML = mk.map((m, i) => `<div><i style="background:${MC[i % 6]}"></i><span>${e(m.label)}${m.todo ? ` <span class="note">要記入 ${m.todo}</span>` : ''}</span><span class="num">${m.lines} 行</span></div>`).join('');
+$('leg').innerHTML = mk.map((m, i) => `<div><i style="background:${MC[i % MC.length]}"></i><span>${e(m.label)}${m.todo ? ` <span class="note">要記入 ${m.todo}</span>` : ''}</span><span class="num">${m.lines} 行</span></div>`).join('');
 $('sched').innerHTML = D.schedule.map(s => `<span>${e(s.day)}</span><span>${e(s.time)}</span><span>${e(s.sns)}</span>`).join('');
 const ring = $('ring').querySelector('svg');
 const drawRing = () => { const w = ring.clientWidth, h = ring.clientHeight, R = Math.min(w, h) / 2 - 14, cxr = w / 2, cyr = h / 2; let a0 = -Math.PI / 2, out = '';
   for (let k = 0; k < 72; k++) { const a = k / 72 * Math.PI * 2; out += `<line x1="${cxr + Math.cos(a) * (R + 4)}" y1="${cyr + Math.sin(a) * (R + 4)}" x2="${cxr + Math.cos(a) * (R + 9)}" y2="${cyr + Math.sin(a) * (R + 9)}" stroke="#4a3022"/>`; }
   mk.forEach((m, i) => { const a1 = a0 + m.lines / mtot * Math.PI * 2 - .03, r1 = R - 18, big = a1 - a0 > Math.PI ? 1 : 0;
     const p = (r, a) => `${cxr + Math.cos(a) * r} ${cyr + Math.sin(a) * r}`;
-    out += `<path d="M${p(R, a0)} A${R} ${R} 0 ${big} 1 ${p(R, a1)} L${p(r1, a1)} A${r1} ${r1} 0 ${big} 0 ${p(r1, a0)}Z" fill="${MC[i % 6]}"><title>${e(m.label)} ${m.lines} 行</title></path>`; a0 = a1 + .03; });
+    out += `<path d="M${p(R, a0)} A${R} ${R} 0 ${big} 1 ${p(R, a1)} L${p(r1, a1)} A${r1} ${r1} 0 ${big} 0 ${p(r1, a0)}Z" fill="${MC[i % MC.length]}"><title>${e(m.label)} ${m.lines} 行</title></path>`; a0 = a1 + .03; });
   out += `<text x="${cxr}" y="${cyr - 4}" text-anchor="middle" style="font-size:34px;font-weight:700">${fmt(mtot)}</text><text x="${cxr}" y="${cyr + 22}" text-anchor="middle" style="fill:#b39a84">行の原稿</text>`;
   ring.innerHTML = out; };
 const ro5 = new ResizeObserver(drawRing); ro5.observe(ring);

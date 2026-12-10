@@ -137,11 +137,24 @@ for (const f of grepFiles) {
 if (!formSet) todo.unshift({ type: "未設定", file: "lp/index.html", line: formLine, text: "お知らせ登録フォームの送信先（Google フォーム）" });
 
 // ---- 発信 ----
+// marketing/ の原稿（README.md 以外の .md）をすべて拾う。
+// よく使うものは短い名前で並べ、それ以外は見出し「# <SNS> 投稿（<中身>）」から名前を作る。
 const CH = { "x-thread.md": "X スレッド", "sns-posts.md": "X・Instagram", "threads-post.md": "Threads", "tiktok-post.md": "TikTok", "note-article.md": "note", "youtube-script.md": "YouTube" };
-const marketing = Object.entries(CH).filter(([f]) => exists(`marketing/${f}`)).map(([f, label]) => {
-  const body = read(`marketing/${f}`);
-  return { file: `marketing/${f}`, label, lines: body.split("\n").length, chars: [...body.replace(/\s/g, "")].length, todo: todo.filter((t) => t.file === `marketing/${f}`).length };
-});
+const labelOf = (f, body) => {
+  if (CH[f]) return CH[f];
+  const h = (body.match(/^#\s+(.+)$/m) || [])[1] || f.replace(/\.md$/, "");
+  const m = h.match(/^(.+?)\s*投稿?\s*[（(](.+)[）)]\s*$/);
+  return m ? `${m[1].trim()}：${m[2].trim()}` : h.trim();
+};
+const order = (f) => { const i = Object.keys(CH).indexOf(f); return i < 0 ? Infinity : i; };
+const marketing = files
+  .filter((f) => /^marketing\/[^/]+\.md$/.test(f) && f !== "marketing/README.md")
+  .map((p) => path.basename(p))
+  .sort((a, b) => order(a) - order(b) || a.localeCompare(b))
+  .map((f) => {
+    const body = read(`marketing/${f}`);
+    return { file: `marketing/${f}`, label: labelOf(f, body), lines: body.split("\n").length, chars: [...body.replace(/\s/g, "")].length, todo: todo.filter((t) => t.file === `marketing/${f}`).length };
+  });
 const schedule = read("marketing/README.md").split("\n")
   .filter((l) => /^\|\s*\d+\/\d+/.test(l))
   .map((l) => l.split("|").map((s) => s.trim()).filter(Boolean))
